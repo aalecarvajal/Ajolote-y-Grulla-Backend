@@ -37,7 +37,8 @@ out/
 .vscode/
 
 .env
-
+.env.*
+env
 
 # Contraseña de Aiven (solo local, no subir a GitHub)
 src/main/resources/application-local.properties
