@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name="productos")
+@Table(name = "productos")
 public class Producto {
 
     @Id
@@ -19,7 +19,7 @@ public class Producto {
     @Column(name = "award", nullable = false, unique = true)
     private String award;
 
-    @Column(name = "descripcion",columnDefinition = "TEXT", nullable = false)
+    @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
     private String descripcion;
 
     @Column(name = "precio", nullable = false, precision = 10, scale = 2)
@@ -28,11 +28,17 @@ public class Producto {
     @Column(name = "stock", nullable = false)
     private Integer stock;
 
-    @Column(name = "iamge_url", nullable = false)
+    @Column(name = "image_url", nullable = false)
     private String image_url;
 
-    @Column(name = "video_url", nullable = true)
+    @Column(name = "image_public_id")
+    private String imagePublicId;
+
+    @Column(name = "video_url")
     private String video_url;
+
+    @Column(name = "video_public_id")
+    private String videoPublicId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id", nullable = false)
@@ -47,17 +53,8 @@ public class Producto {
     // ==============================
     public Producto() {
     }
-    public Producto(
-            String nombre,
-            String award,
-            String descripcion,
-            BigDecimal precio,
-            Integer stock,
-            String image_url,
-            String video_url,
-            Categoria categoria,
-            Marca marca
-    ) {
+
+    public Producto(String nombre, String award, String descripcion, BigDecimal precio, Integer stock, String image_url, String video_url, Categoria categoria, Marca marca) {
         this.nombre = nombre;
         this.award = award;
         this.descripcion = descripcion;
@@ -129,6 +126,10 @@ public class Producto {
         this.image_url = image_url;
     }
 
+    public String getImagePublicId() { return imagePublicId; }
+
+    public void setImagePublicId(String imagePublicId) { this.imagePublicId = imagePublicId; }
+
     public String getVideo_url() {
         return video_url;
     }
@@ -136,6 +137,10 @@ public class Producto {
     public void setVideo_url(String video_url) {
         this.video_url = video_url;
     }
+
+    public String getVideoPublicId() { return videoPublicId; }
+
+    public void setVideoPublicId(String videoPublicId) { this.videoPublicId = videoPublicId; }
 
     public Categoria getCategoria() {
         return categoria;
