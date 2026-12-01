@@ -1,5 +1,6 @@
 package com.generation.ajoloteygrulla.controller;
 
+import com.generation.ajoloteygrulla.model.Caracteristica;
 import com.generation.ajoloteygrulla.model.Categoria;
 import com.generation.ajoloteygrulla.service.CategoriaService;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,17 @@ public class CategoriaController {
         return ResponseEntity.ok(
                 categoriaService.obtenerCategorias()
         );
+    }
+
+    // Obtener categoria por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Categoria> obtenerCategoriaPorId(@PathVariable Integer id) {
+        try {
+            Categoria categoria = categoriaService.obtenerCategoriaPorId(id);
+            return ResponseEntity.ok(categoria);
+        } catch (RuntimeException ex) {
+            return ResponseEntity.noContent().build();
+        }
     }
 
     // Crear una categoria
