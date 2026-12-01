@@ -32,7 +32,7 @@ public class CaracteristicaService {
     public Caracteristica crearCaracteristica(Caracteristica caracteristica){
 
         if(caracteristicaRepository.existsByNombre(caracteristica.getNombre())){
-            throw new RuntimeException("La caracteristica ya existe");
+            throw new IllegalArgumentException("La caracteristica ya existe");
         }
 
         caracteristica.setId(null);

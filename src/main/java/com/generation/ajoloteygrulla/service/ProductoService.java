@@ -40,7 +40,7 @@ public class ProductoService {
                 .orElseThrow(() -> new IllegalArgumentException("El producto con la id [" + id + "] no existe."));
     }
 
-    public Producto deleteProducto(Integer id) throws IOException {
+    public void deleteProducto(Integer id) throws IOException {
         Producto p = productoRepository.findById(id).orElse(null);
 
         if (p != null) {
@@ -49,8 +49,6 @@ public class ProductoService {
 
             productoRepository.delete(p);
         }
-
-        return p;
     }
 
     public Producto addProducto(Producto p, MultipartFile imagen, MultipartFile video) throws IOException {
@@ -169,8 +167,6 @@ public class ProductoService {
                 p.setCategoria(nuevaCategoria);
             }
         }
-
-
 
         return productoRepository.save(p);
     }
