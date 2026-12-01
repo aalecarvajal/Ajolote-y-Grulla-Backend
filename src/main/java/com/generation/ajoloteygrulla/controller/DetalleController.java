@@ -1,5 +1,6 @@
 package com.generation.ajoloteygrulla.controller;
 
+import com.generation.ajoloteygrulla.model.Categoria;
 import com.generation.ajoloteygrulla.model.Detalle;
 import com.generation.ajoloteygrulla.service.DetalleService;
 import org.springframework.http.HttpStatus;
@@ -26,6 +27,18 @@ public class DetalleController {
                 detalleService.obtenerDetalles()
         );
     }
+
+    // Obtener detalle por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Detalle> obtenerDetallesPorId(@PathVariable Integer id) {
+        try {
+            Detalle detalle = detalleService.obtenerDetallePorId(id);
+            return ResponseEntity.ok(detalle);
+        } catch (RuntimeException ex) {
+            return ResponseEntity.noContent().build();
+        }
+    }
+
 
     // Crear un detalle
     @PostMapping

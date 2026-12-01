@@ -1,7 +1,9 @@
 package com.generation.ajoloteygrulla.controller;
 
+import com.generation.ajoloteygrulla.dto.UsuarioRespuestaDTO;
 import com.generation.ajoloteygrulla.model.Caracteristica;
 import com.generation.ajoloteygrulla.service.CaracteristicaService;
+import com.generation.ajoloteygrulla.service.ProductoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +15,12 @@ import java.util.List;
 public class CaracteristicaController {
 
     private final CaracteristicaService caracteristicaService;
+    private final ProductoService productoService;
 
-    public CaracteristicaController(CaracteristicaService caracteristicaService){
+    public CaracteristicaController(CaracteristicaService caracteristicaService, ProductoService productoService){
 
         this.caracteristicaService = caracteristicaService;
+        this.productoService = productoService;
     }
 
     // Obtener todas las caracteristicas
@@ -26,6 +30,18 @@ public class CaracteristicaController {
                 caracteristicaService.obtenerCaracteristicas()
         );
     }
+
+    // Obtener caracteristica por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Caracteristica> obtenerCaracteristicaPorId(@PathVariable Integer id) {
+        try {
+            Caracteristica caracteristica = caracteristicaService.obtenerCaracteristicaPorId(id);
+            return ResponseEntity.ok(caracteristica);
+        } catch (RuntimeException ex) {
+            return ResponseEntity.noContent().build();
+        }
+    }
+
 
     // Crear una caracteristica
     @PostMapping
