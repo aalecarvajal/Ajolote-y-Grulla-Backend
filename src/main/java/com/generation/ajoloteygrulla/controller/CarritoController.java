@@ -1,12 +1,12 @@
 package com.generation.ajoloteygrulla.controller;
 
-import com.generation.ajoloteygrulla.model.Carrito;
+import com.generation.ajoloteygrulla.dto.*;
 import com.generation.ajoloteygrulla.service.CarritoService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -15,35 +15,80 @@ public class CarritoController {
 
     private final CarritoService carritoService;
 
-    @Autowired
     public CarritoController(CarritoService carritoService) {
         this.carritoService = carritoService;
     }
 
-    @GetMapping
-    public ResponseEntity<List<Carrito>> obtenerTodos() {
-        return ResponseEntity.ok(carritoService.obtenerTodos());
+    // OBTENER CARRITO
+
+    @GetMapping("/usuario/{usuarioId}")
+    public ResponseEntity<List<CarritoRespuestaDTO>> obtenerCarrito(
+            @PathVariable Integer usuarioId) {
+
+        return ResponseEntity.ok(
+                carritoService.obtenerPorUsuario(usuarioId)
+        );
     }
 
-
-    @GetMapping("/{id}")
-    public ResponseEntity<Carrito> obtenerPorId(@PathVariable Long id) {
-        return carritoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
+    // AGREGAR PRODUCTO
 
     @PostMapping
-    public ResponseEntity<Carrito> guardarCarrito(@RequestBody Carrito carrito) {
-        Carrito nuevoCarrito = carritoService.guardarCarrito(carrito);
-        return new ResponseEntity<>(nuevoCarrito, HttpStatus.CREATED);
+    public ResponseEntity<CarritoRespuestaDTO> agregarProducto(
+            @RequestBody CarritoRequestDTO solicitud) {
+
+        return ResponseEntity.ok(
+                carritoService.agregarProducto(solicitud)
+        );
     }
 
+    // ACTUALIZAR CANTIDAD
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarCarrito(@PathVariable Long id) {
-        carritoService.eliminarCarrito(id);
+    @PatchMapping("/usuario/{usuarioId}/{id}")
+    public ResponseEntity<CarritoRespuestaDTO> actualizarCantidad(
+            @PathVariable Integer usuarioId,
+            @PathVariable Integer id,
+            @RequestBody CarritoActualizarCantidadDTO solicitud) {
+
+        return ResponseEntity.ok(
+                carritoService.actualizarCantidad(
+                        usuarioId,
+                        id,
+                        solicitud
+                )
+        );
+    }
+
+    // ELIMINAR PRODUCTO
+
+    @DeleteMapping("/usuario/{usuarioId}/{id}")
+    public ResponseEntity<Void> eliminarProducto(
+            @PathVariable Integer usuarioId,
+            @PathVariable Integer id) {
+
+        carritoService.eliminarProducto(usuarioId, id);
+
         return ResponseEntity.noContent().build();
+    }
+
+    // VACIAR CARRITO
+
+    @DeleteMapping("/usuario/{usuarioId}")
+    public ResponseEntity<Void> vaciarCarrito(
+            @PathVariable Integer usuarioId) {
+
+        carritoService.vaciarCarrito(usuarioId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // OBTENER TOTAL
+
+    @GetMapping("/usuario/{usuarioId}/total")
+    public ResponseEntity<BigDecimal> obtenerTotal(
+            @PathVariable Integer usuarioId) {
+
+        return ResponseEntity.ok(
+                carritoService.calcularTotal(usuarioId)
+        );
     }
 }
