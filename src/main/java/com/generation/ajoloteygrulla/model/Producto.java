@@ -16,7 +16,7 @@ public class Producto {
     @Column(name = "nombre", nullable = false, unique = true)
     private String nombre;
 
-    @Column(name = "award", nullable = false, unique = true)
+    @Column(name = "award", length = 100, nullable = true)
     private String award;
 
     @Column(name = "descripcion", columnDefinition = "TEXT", nullable = false)
