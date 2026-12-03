@@ -51,6 +51,7 @@ public class Producto {
     private Marca marca;
 
     @ManyToMany
+    @OrderBy("id ASC")
     @JoinTable(
             name= "producto_caracteristicas",
             joinColumns = @JoinColumn(name = "producto_id"),
@@ -59,6 +60,7 @@ public class Producto {
     private Set<Caracteristica> caracteristicas = new HashSet<>();
 
     @ManyToMany
+    @OrderBy("id ASC")
     @JoinTable(
             name= "producto_detalle",
             joinColumns = @JoinColumn(name = "producto_id"),
