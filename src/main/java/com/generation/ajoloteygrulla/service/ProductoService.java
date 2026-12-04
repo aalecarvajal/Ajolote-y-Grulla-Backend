@@ -56,14 +56,20 @@ public class ProductoService {
     public Producto addProducto(Producto p, MultipartFile imagen, MultipartFile video) throws IOException {
         if (p.getNombre() == null || p.getNombre().isBlank() ||
                 p.getDescripcion() == null || p.getDescripcion().isBlank() ||
-                p.getAward() == null || p.getAward().isBlank() ||
                 p.getPrecio() == null || p.getPrecio().compareTo(BigDecimal.ZERO) < 0 ||
-                p.getStock() == null || p.getStock() < 0 ||
                 p.getMarca() == null ||
                 p.getCategoria() == null ||
                 imagen == null || imagen.isEmpty()
         ) {
             throw new IllegalArgumentException("Faltan campos obligatorios o hay valores invalidos para crear el producto");
+        }
+
+        if(p.getStock() == null || p.getStock() < 0 ){
+            p.setStock(1);
+        }
+
+        if (p.getAward() != null && p.getAward().isBlank()) {
+            p.setAward(null);
         }
 
         Marca marca = resolverMarca(p.getMarca());
@@ -150,8 +156,8 @@ public class ProductoService {
             if (producto.getDescripcion() != null && !producto.getDescripcion().isBlank()) {
                 p.setDescripcion(producto.getDescripcion());
             }
-            if (producto.getAward() != null && !producto.getAward().isBlank()) {
-                p.setAward(producto.getAward());
+            if (producto.getAward() != null) {
+                p.setAward(producto.getAward().isBlank() ? null : producto.getAward().trim());
             }
             if (producto.getPrecio() != null) {
                 p.setPrecio(producto.getPrecio());
