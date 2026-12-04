@@ -44,7 +44,7 @@ public class ProductoController {
     @PutMapping(value = "/{id}" ,consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Producto> putProduct (
             @PathVariable Integer id,
-            @RequestPart("producto") Producto producto,
+            @RequestPart(value =  "producto", required = false) Producto producto,
             @RequestPart(value = "image", required = false) MultipartFile image,
             @RequestPart(value = "video", required = false) MultipartFile video
     ) throws IOException {

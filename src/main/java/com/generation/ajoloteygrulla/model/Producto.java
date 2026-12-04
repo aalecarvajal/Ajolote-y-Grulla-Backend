@@ -3,6 +3,8 @@ package com.generation.ajoloteygrulla.model;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "productos")
@@ -47,6 +49,25 @@ public class Producto {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "marca_id", nullable = false)
     private Marca marca;
+
+    @ManyToMany
+    @OrderBy("id ASC")
+    @JoinTable(
+            name= "producto_caracteristicas",
+            joinColumns = @JoinColumn(name = "producto_id"),
+            inverseJoinColumns = @JoinColumn(name = "caracteristica_id")
+    )
+    private Set<Caracteristica> caracteristicas = new HashSet<>();
+
+    @ManyToMany
+    @OrderBy("id ASC")
+    @JoinTable(
+            name= "producto_detalle",
+            joinColumns = @JoinColumn(name = "producto_id"),
+            inverseJoinColumns = @JoinColumn(name = "detalle_id")
+    )
+    private Set<Detalle> detalle = new HashSet<>();
+
 
     // ==============================
     //      CONSTRUCTOR
@@ -156,5 +177,21 @@ public class Producto {
 
     public void setMarca(Marca marca) {
         this.marca = marca;
+    }
+
+    public Set<Detalle> getDetalle() {
+        return detalle;
+    }
+
+    public void setDetalle(Set<Detalle> detalle) {
+        this.detalle = detalle;
+    }
+
+    public Set<Caracteristica> getCaracteristicas() {
+        return caracteristicas;
+    }
+
+    public void setCaracteristicas(Set<Caracteristica> caracteristicas) {
+        this.caracteristicas = caracteristicas;
     }
 }
