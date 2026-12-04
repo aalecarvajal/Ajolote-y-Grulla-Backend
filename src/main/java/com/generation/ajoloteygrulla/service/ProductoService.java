@@ -34,6 +34,11 @@ public class ProductoService {
         return productoRepository.findAll();
     }
 
+
+    public List<Producto> getProductosConDetalles() {
+        return productoRepository.findAllWithDetails();
+    }
+
     public Producto getProducto(Integer id) {
         return productoRepository
                 .findById(id)
