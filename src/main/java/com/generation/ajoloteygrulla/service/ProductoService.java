@@ -1,10 +1,8 @@
 package com.generation.ajoloteygrulla.service;
 
 import com.generation.ajoloteygrulla.dto.MediaResponse;
-import com.generation.ajoloteygrulla.model.Categoria;
-import com.generation.ajoloteygrulla.model.Marca;
-import com.generation.ajoloteygrulla.model.MediaTipo;
-import com.generation.ajoloteygrulla.model.Producto;
+import com.generation.ajoloteygrulla.model.*;
+import com.generation.ajoloteygrulla.repository.CaracteristicaRepository;
 import com.generation.ajoloteygrulla.repository.CategoriaRepository;
 import com.generation.ajoloteygrulla.repository.MarcaRepository;
 import com.generation.ajoloteygrulla.repository.ProductoRepository;
@@ -13,7 +11,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ProductoService {
@@ -21,12 +21,14 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final ProductoMediaService productoMediaService;
     private final CategoriaRepository categoriaRepository;
+    private final CaracteristicaRepository caracteristicaRepository;
     private final MarcaRepository marcaRepository;
 
-    public ProductoService(ProductoRepository productoRepository, CategoriaRepository categoriaRepository, MarcaRepository marcaRepository, ProductoMediaService productoMediaService) {
+    public ProductoService(ProductoRepository productoRepository, CategoriaRepository categoriaRepository, MarcaRepository marcaRepository, ProductoMediaService productoMediaService, CaracteristicaRepository caracteristicaRepository) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
         this.marcaRepository = marcaRepository;
+        this.caracteristicaRepository = caracteristicaRepository;
         this.productoMediaService = productoMediaService;
     }
 
@@ -59,27 +61,26 @@ public class ProductoService {
     public Producto addProducto(Producto p, MultipartFile imagen, MultipartFile video) throws IOException {
         if (p.getNombre() == null || p.getNombre().isBlank() ||
                 p.getDescripcion() == null || p.getDescripcion().isBlank() ||
-                p.getAward() == null || p.getAward().isBlank() ||
                 p.getPrecio() == null || p.getPrecio().compareTo(BigDecimal.ZERO) < 0 ||
-                p.getStock() == null || p.getStock() < 0 ||
-                p.getMarca() == null || p.getMarca().getId() == null ||
-                p.getCategoria() == null || p.getCategoria().getId() == null ||
+                p.getMarca() == null ||
+                p.getCategoria() == null ||
                 imagen == null || imagen.isEmpty()
         ) {
             throw new IllegalArgumentException("Faltan campos obligatorios o hay valores invalidos para crear el producto");
         }
 
+        if(p.getStock() == null || p.getStock() < 0 ){
+            p.setStock(1);
+        }
 
-        Integer marcaId = p.getMarca().getId();
-        Integer categoriaId = p.getCategoria().getId();
+        if (p.getAward() != null && p.getAward().isBlank()) {
+            p.setAward(null);
+        }
 
+        Marca marca = resolverMarca(p.getMarca());
+        Categoria categoria = resolverCategoria(p.getCategoria());
+        Set<Caracteristica> caracteristicas = resolverCaracteristicas(p.getCaracteristicas());
 
-        Marca marca = marcaRepository
-                .findById(marcaId)
-                .orElseThrow(() -> new RuntimeException("El producto con marca id [" + marcaId + "] no existe."));
-        Categoria categoria = categoriaRepository
-                .findById(categoriaId)
-                .orElseThrow(() -> new RuntimeException("El producto con categoria id [" + categoriaId + "] no existe."));
 
         if (!imagen.isEmpty()) {
             MediaResponse archivoSubido = productoMediaService.agregarMedia(imagen);
@@ -95,6 +96,10 @@ public class ProductoService {
 
         p.setCategoria(categoria);
         p.setMarca(marca);
+        if( caracteristicas != null) {
+            p.setCaracteristicas(caracteristicas);
+
+        }
 
         return productoRepository.save(p);
     }
@@ -107,6 +112,7 @@ public class ProductoService {
         //  Validar datos y entidades relacionadas antes de tocar archivos externos
         Marca nuevaMarca = null;
         Categoria nuevaCategoria = null;
+        Set<Caracteristica> nuevasCaracteristicas = null;
 
         if (producto != null) {
             if (producto.getPrecio() != null && producto.getPrecio().compareTo(BigDecimal.ZERO) < 0) {
@@ -115,15 +121,14 @@ public class ProductoService {
             if (producto.getStock() != null && producto.getStock() < 0) {
                 throw new IllegalArgumentException("El stock no puede ser negativo");
             }
-            if (producto.getMarca() != null && producto.getMarca().getId() != null) {
-                Integer marcaId = producto.getMarca().getId();
-                nuevaMarca = marcaRepository.findById(marcaId)
-                        .orElseThrow(() -> new RuntimeException("El producto con marca id [" + marcaId + "] no existe."));
+            if (producto.getMarca() != null) {
+                nuevaMarca = resolverMarca(producto.getMarca());
             }
-            if (producto.getCategoria() != null && producto.getCategoria().getId() != null) {
-                Integer categoriaId = producto.getCategoria().getId();
-                nuevaCategoria = categoriaRepository.findById(categoriaId)
-                        .orElseThrow(() -> new RuntimeException("El producto con categoria id [" + categoriaId + "] no existe."));
+            if (producto.getCategoria() != null) {
+                nuevaCategoria = resolverCategoria(producto.getCategoria());
+            }
+            if (producto.getCaracteristicas() != null) {
+                nuevasCaracteristicas = resolverCaracteristicas(producto.getCaracteristicas());
             }
         }
 
@@ -156,8 +161,8 @@ public class ProductoService {
             if (producto.getDescripcion() != null && !producto.getDescripcion().isBlank()) {
                 p.setDescripcion(producto.getDescripcion());
             }
-            if (producto.getAward() != null && !producto.getAward().isBlank()) {
-                p.setAward(producto.getAward());
+            if (producto.getAward() != null) {
+                p.setAward(producto.getAward().isBlank() ? null : producto.getAward().trim());
             }
             if (producto.getPrecio() != null) {
                 p.setPrecio(producto.getPrecio());
@@ -171,8 +176,57 @@ public class ProductoService {
             if (nuevaCategoria != null) {
                 p.setCategoria(nuevaCategoria);
             }
+            if (nuevasCaracteristicas != null) {
+                p.setCaracteristicas(nuevasCaracteristicas);
+            }
         }
 
         return productoRepository.save(p);
+    }
+
+
+    private Marca resolverMarca(Marca marcaInput) {
+        if (marcaInput.getId() != null) {
+            return marcaRepository.findById(marcaInput.getId())
+                    .orElseThrow(() -> new RuntimeException("La marca con id [" + marcaInput.getId() + "] no existe."));
+        }
+        if (marcaInput.getNombre() != null && !marcaInput.getNombre().isBlank()) {
+            String nombreLimpio = marcaInput.getNombre().trim();
+            return marcaRepository.findByNombreIgnoreCase(nombreLimpio)
+                    .orElseGet(() -> {
+                        Marca nueva = new Marca();
+                        nueva.setNombre(nombreLimpio);
+                        return marcaRepository.save(nueva);
+                    });
+        }
+        throw new IllegalArgumentException("La marca es obligatoria.");
+    }
+
+    private Categoria resolverCategoria(Categoria catInput) {
+        if (catInput.getId() != null) {
+            return categoriaRepository.findById(catInput.getId())
+                    .orElseThrow(() -> new RuntimeException("La categoría con id [" + catInput.getId() + "] no existe."));
+        }
+        if (catInput.getNombre() != null && !catInput.getNombre().isBlank()) {
+            String nombreLimpio = catInput.getNombre().trim();
+            return categoriaRepository.findByNombreIgnoreCase(nombreLimpio)
+                    .orElseThrow(() -> new RuntimeException("La categoría [" + nombreLimpio + "] no existe."));
+        }
+        throw new IllegalArgumentException("La categoría es obligatoria.");
+    }
+
+    private Set<Caracteristica> resolverCaracteristicas(Set<Caracteristica> carInput) {
+        if (carInput == null) return null;
+
+        List<String> nombres = carInput.stream()
+                .map(Caracteristica::getNombre)
+                .filter(n -> n != null && !n.isBlank())
+                .toList();
+
+        if (nombres.isEmpty()) {
+            return new LinkedHashSet<>();
+        }
+
+        return new LinkedHashSet<>(caracteristicaRepository.findByNombreIn(nombres));
     }
 }

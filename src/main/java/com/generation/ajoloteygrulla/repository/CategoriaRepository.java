@@ -14,5 +14,7 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
 
     List<Categoria> findByNombreContaining(String nombre);
 
+    Optional<Categoria> findByNombreIgnoreCase(String nombre);
+
     List<Categoria> findAllByOrderByNombreAsc();
 }

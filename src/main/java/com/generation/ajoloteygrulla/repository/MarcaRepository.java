@@ -15,5 +15,7 @@ public interface MarcaRepository extends JpaRepository<Marca, Integer> {
 
     List<Categoria> findByNombreContaining(String nombre);
 
+    Optional<Marca> findByNombreIgnoreCase(String nombre);
+
     List<Categoria> findAllByOrderByNombreAsc();
 }
