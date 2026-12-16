@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import com.generation.ajoloteygrulla.dto.UsuarioLoginDTO;
 
 import java.util.List;
 
@@ -58,6 +59,41 @@ public class UsuarioService {
         Usuario usuarioGuardado = usuarioRepository.save(usuario);
 
         return convertirRespuesta(usuarioGuardado);
+    }
+
+    // Iniciar sesión
+    @Transactional(readOnly = true)
+    public UsuarioRespuestaDTO iniciarSesion(UsuarioLoginDTO datos) {
+
+        // Validar campos obligatorios
+        if (datos.getEmail() == null || datos.getEmail().isBlank()
+                || datos.getPassword() == null || datos.getPassword().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El correo y la contraseña son obligatorios"
+            );
+        }
+
+        // Buscar usuario por correo
+        Usuario usuario = usuarioRepository.findByEmail(datos.getEmail().trim())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Correo o contraseña incorrectos"
+                ));
+
+        // Verificar contraseña
+        if (!passwordEncoder.matches(
+                datos.getPassword(),
+                usuario.getPasswordHash())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Correo o contraseña incorrectos"
+            );
+        }
+
+        // Devolver información del usuario
+        return convertirRespuesta(usuario);
     }
 
     // Obtener todos los usuarios

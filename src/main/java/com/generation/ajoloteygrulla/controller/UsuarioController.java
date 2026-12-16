@@ -6,6 +6,7 @@ import com.generation.ajoloteygrulla.dto.UsuarioRespuestaDTO;
 import com.generation.ajoloteygrulla.service.UsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.generation.ajoloteygrulla.dto.UsuarioLoginDTO;
 
 import java.util.List;
 
@@ -37,5 +38,14 @@ public class UsuarioController {
     @GetMapping("/{id}")
     public UsuarioRespuestaDTO obtenerUsuarioPorId(@PathVariable Integer id) {
         return usuarioService.obtenerUsuarioPorId(id);
+    }
+
+    // Iniciar sesión
+    @PostMapping("/login")
+    @ResponseStatus(HttpStatus.OK)
+    public UsuarioRespuestaDTO iniciarSesion(
+            @RequestBody UsuarioLoginDTO datos) {
+
+        return usuarioService.iniciarSesion(datos);
     }
 }
